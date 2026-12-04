@@ -62,7 +62,7 @@ export async function handleTuneFinetune(tune: Langtune, modelClient: ModelClien
         const sub = await subClient.getStatus();
         if (!sub.features.includes('cloud_finetuning')) {
             console.log(red('Feature "cloud_finetuning" is not available on your plan.'));
-            console.log(bgMagenta(black(' Visit https://langtrain.xyz/dashboard/billing to upgrade. ')));
+            console.log(bgMagenta(black(' Visit https://langtrain.dev/dashboard/billing to upgrade. ')));
             return;
         }
 

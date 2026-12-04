@@ -10,7 +10,7 @@ function padEnd(str: string, len: number): string {
 }
 
 export async function handleGpuStatus(apiKey: string, baseUrl?: string): Promise<void> {
-    const base = (baseUrl || 'https://api.langtrain.xyz').replace(/\/$/, '');
+    const base = (baseUrl || 'https://api.langtrain.dev').replace(/\/$/, '');
     const headers = { 'x-api-key': apiKey };
 
     const s = spinner();

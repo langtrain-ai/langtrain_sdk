@@ -12,7 +12,7 @@ interface Message {
 
 export async function handleChatSession(apiKey: string, modelId?: string, baseUrl?: string): Promise<void> {
     const config = getConfig();
-    const base = (baseUrl || config.baseUrl || 'https://api.langtrain.xyz').replace(/\/$/, '');
+    const base = (baseUrl || config.baseUrl || 'https://api.langtrain.dev').replace(/\/$/, '');
     const key = apiKey || config.apiKey || '';
     const headers = { 'x-api-key': key, 'Content-Type': 'application/json' };
 

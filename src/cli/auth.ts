@@ -19,7 +19,7 @@
  *
  *   ┌──────────────────────────────────────────────────────────┐
  *   │  Didn't open? Visit:                                     │
- *   │  https://app.langtrain.xyz/cli-auth?state=…             │
+ *   │  https://app.langtrain.dev/cli-auth?state=…             │
  *   └──────────────────────────────────────────────────────────┘
  *
  *   ◆  Waiting for you to complete sign-in in the browser...
@@ -44,10 +44,10 @@ import { colors, showBanner } from './ui';
 const { green, red, yellow, cyan, dim, bold, magenta, bgMagenta, black, gray } = colors;
 const execAsync = promisify(exec);
 
-const AUTH_URL = process.env.LANGTRAIN_AUTH_URL || 'https://auth.langtrain.xyz';
+const AUTH_URL = process.env.LANGTRAIN_AUTH_URL || 'https://auth.langtrain.dev';
 const API_URL  = (() => {
     const cfg = getConfig();
-    return (cfg.baseUrl || 'https://api.langtrain.xyz').replace(/\/$/, '');
+    return (cfg.baseUrl || 'https://api.langtrain.dev').replace(/\/$/, '');
 })();
 
 // ─── Config path ─────────────────────────────────────────────────────────────
@@ -210,7 +210,7 @@ export async function ensureAuth(): Promise<string> {
 export async function handleLogin(): Promise<void> {
     const state   = crypto.randomBytes(24).toString('hex');
     const port    = await findFreePort();
-    // auth.langtrain.xyz handles Google OAuth and company email sign-in
+    // auth.langtrain.dev handles Google OAuth and company email sign-in
     // After the user authenticates it redirects to:
     //   http://localhost:<port>/callback?token=<api_key>&state=<state>
     const authUrl = `${AUTH_URL}/cli?state=${state}&port=${port}`;
