@@ -33,7 +33,7 @@ export async function handleTokens() {
 
     try {
         const axios = require('axios');
-        const baseUrl = config.baseUrl || 'https://api.langtrain.xyz';
+        const baseUrl = config.baseUrl || 'https://api.langtrain.dev';
         const res = await axios.get(`${baseUrl}/v1/usage/tokens`, {
             headers: { Authorization: `Bearer ${apiKey}` }
         });
@@ -114,7 +114,7 @@ export async function handleTelemetry() {
         s.start('Pinging API...');
         try {
             const axios = require('axios');
-            const baseUrl = config.baseUrl || 'https://api.langtrain.xyz';
+            const baseUrl = config.baseUrl || 'https://api.langtrain.dev';
             const start = Date.now();
             await axios.get(`${baseUrl}/health`, { timeout: 5000 });
             const latency = Date.now() - start;

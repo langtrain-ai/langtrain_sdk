@@ -33,10 +33,10 @@ export interface RequestEvent {
 }
 
 /** The API server mounts every route under /api/v1. */
-const DEFAULT_BASE_URL = 'https://api.langtrain.xyz/api/v1';
+const DEFAULT_BASE_URL = 'https://api.langtrain.dev/api/v1';
 
 /**
- * Accepts a host ("https://api.langtrain.xyz", as the CLI and
+ * Accepts a host ("https://api.langtrain.dev", as the CLI and
  * LANGTRAIN_BASE_URL use it) or a full prefix, and returns the /api/v1 prefix.
  */
 export function apiBaseUrl(url?: string): string {

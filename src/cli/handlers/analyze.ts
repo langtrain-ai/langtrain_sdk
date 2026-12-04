@@ -66,7 +66,7 @@ function localAnalyze(filePath: string): any {
 export async function handleAnalyzeDataset(filePath?: string): Promise<void> {
     const config = getConfig();
     const { apiKey, baseUrl } = config;
-    const base = (baseUrl || 'https://api.langtrain.xyz').replace(/\/$/, '');
+    const base = (baseUrl || 'https://api.langtrain.dev').replace(/\/$/, '');
 
     intro('Dataset Intelligence Analysis');
 

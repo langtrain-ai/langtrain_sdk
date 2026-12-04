@@ -22,14 +22,14 @@
   <p>
     <a href="https://www.npmjs.com/package/langtrain"><img src="https://img.shields.io/npm/v/langtrain?style=flat-square&labelColor=18181b&color=22c55e" alt="npm version" /></a>
     <a href="https://www.npmjs.com/package/langtrain"><img src="https://img.shields.io/npm/dm/langtrain?style=flat-square&labelColor=18181b&color=3b82f6" alt="npm downloads" /></a>
-    <a href="https://langtrain.xyz"><img src="https://img.shields.io/badge/website-langtrain.xyz-18181b?style=flat-square&labelColor=18181b" alt="website" /></a>
-    <a href="https://langtrain.xyz/docs"><img src="https://img.shields.io/badge/docs-documentation-18181b?style=flat-square&labelColor=18181b" alt="documentation" /></a>
+    <a href="https://langtrain.dev"><img src="https://img.shields.io/badge/website-langtrain.dev-18181b?style=flat-square&labelColor=18181b" alt="website" /></a>
+    <a href="https://langtrain.dev/docs"><img src="https://img.shields.io/badge/docs-documentation-18181b?style=flat-square&labelColor=18181b" alt="documentation" /></a>
     <a href="https://github.com/langtrain-ai/langtrain_sdk/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/langtrain?style=flat-square&labelColor=18181b&color=3b82f6" alt="license" /></a>
   </p>
 
   <br />
 
-  <a href="https://langtrain.xyz">
+  <a href="https://langtrain.dev">
     <img src="./assets/cli-demo.png" alt="Langtrain CLI Interface" width="100%" style="border-radius: 12px; border: 1px solid #333; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);" />
   </a>
 
@@ -184,16 +184,16 @@ main().catch(console.error);
 | Variable | Description | Default |
 | :--- | :--- | :--- |
 | `LANGTRAIN_API_KEY` | API secret key (managed automatically by `lt login`) | `~/.langtrain/config.json` |
-| `LANGTRAIN_BASE_URL` | Base API target URL | `https://api.langtrain.xyz` |
-| `LANGTRAIN_AUTH_URL` | Authentication service endpoint | `https://auth.langtrain.xyz` |
+| `LANGTRAIN_BASE_URL` | Base API target URL | `https://api.langtrain.dev` |
+| `LANGTRAIN_AUTH_URL` | Authentication service endpoint | `https://auth.langtrain.dev` |
 | `LANGTRAIN_MODEL` | Default fallback model identifier | `meta-llama-3.1` |
 
 ---
 
 ## Community & Support
 
-- 🌐 [Official Website](https://langtrain.xyz)
-- 📖 [Documentation](https://langtrain.xyz/docs)
+- 🌐 [Official Website](https://langtrain.dev)
+- 📖 [Documentation](https://langtrain.dev/docs)
 - 💬 [Discord Community](https://discord.gg/langtrain)
 - 📦 [npm Package](https://www.npmjs.com/package/langtrain)
 
@@ -202,6 +202,6 @@ main().catch(console.error);
 <div align="center">
   <p style="color: #666; font-size: 0.9rem;">
     © 2026 Langtrain AI Inc. All rights reserved. <br />
-    <a href="https://langtrain.xyz/privacy">Privacy Policy</a> • <a href="https://langtrain.xyz/terms">Terms of Service</a>
+    <a href="https://langtrain.dev/privacy">Privacy Policy</a> • <a href="https://langtrain.dev/terms">Terms of Service</a>
   </p>
 </div>

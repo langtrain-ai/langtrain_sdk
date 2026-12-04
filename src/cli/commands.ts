@@ -152,7 +152,7 @@ const cmdTrain: Command = {
   async execute(ctx) {
     const session = getSession();
     const { apiKey, baseUrl, projectId } = session;
-    const base = (baseUrl || 'https://api.langtrain.xyz').replace(/\/$/, '');
+    const base = (baseUrl || 'https://api.langtrain.dev').replace(/\/$/, '');
 
     // ── Resolve dataset ───────────────────────────────────────────────────
     const dataset = await resolveDataset(ctx);
@@ -389,7 +389,7 @@ const cmdChat: Command = {
 
     setActiveModel(modelId);
     const { apiKey, baseUrl } = session;
-    const base = (baseUrl || 'https://api.langtrain.xyz').replace(/\/$/, '');
+    const base = (baseUrl || 'https://api.langtrain.dev').replace(/\/$/, '');
 
     console.log();
     console.log(`  ${bold(magenta('Chat'))}  ${dim('·')}  ${cyan(modelId)}`);
@@ -549,7 +549,7 @@ const cmdAnalyze: Command = {
 
     const session = getSession();
     const { apiKey, baseUrl } = session;
-    const base = (baseUrl || 'https://api.langtrain.xyz').replace(/\/$/, '');
+    const base = (baseUrl || 'https://api.langtrain.dev').replace(/\/$/, '');
 
     const s = spinner();
     s.start('Running dataset intelligence…');
@@ -611,7 +611,7 @@ const cmdGpu: Command = {
   description: 'Show the GPU tiers cloud runs can use, with VRAM and price.',
   async execute(ctx) {
     const session = getSession();
-    const base = (session.baseUrl || 'https://api.langtrain.xyz').replace(/\/$/, '');
+    const base = (session.baseUrl || 'https://api.langtrain.dev').replace(/\/$/, '');
     const s = spinner();
     s.start('Fetching GPU tiers…');
     try {

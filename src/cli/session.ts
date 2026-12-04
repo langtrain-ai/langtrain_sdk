@@ -50,7 +50,7 @@ export function initSession(config: {
 }): SessionState {
   _session = {
     apiKey: config.apiKey,
-    baseUrl: config.baseUrl || 'https://api.langtrain.xyz',
+    baseUrl: config.baseUrl || 'https://api.langtrain.dev',
     projectId: config.projectId,
     chatHistory: [],
     fileRefs: new Map(),

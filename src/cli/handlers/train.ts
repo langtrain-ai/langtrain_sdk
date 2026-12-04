@@ -113,7 +113,7 @@ export async function handleAdaptiveTrainFlow(clients: {
 }): Promise<void> {
     const config = getConfig();
     const { apiKey, baseUrl, project_id: projectId } = config;
-    const base = (baseUrl || 'https://api.langtrain.xyz').replace(/\/$/, '');
+    const base = (baseUrl || 'https://api.langtrain.dev').replace(/\/$/, '');
 
     intro('AdaptiveRank Training — Intelligent Fine-tuning');
 
