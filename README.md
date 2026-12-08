@@ -1,9 +1,9 @@
 <div align="center">
   <br />
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/langtrain-ai/langtrain_sdk/main/public/langtrain-white.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/langtrain-ai/langtrain_sdk/main/public/langtrain-black.svg">
-    <img alt="Langtrain Logo" src="https://raw.githubusercontent.com/langtrain-ai/langtrain_sdk/main/public/langtrain-black.svg" width="280">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/langtrain-dev/langtrain_sdk/main/public/langtrain-white.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/langtrain-dev/langtrain_sdk/main/public/langtrain-black.svg">
+    <img alt="Langtrain Logo" src="https://raw.githubusercontent.com/langtrain-dev/langtrain_sdk/main/public/langtrain-black.svg" width="280">
   </picture>
   
   <br />
@@ -24,7 +24,7 @@
     <a href="https://www.npmjs.com/package/langtrain"><img src="https://img.shields.io/npm/dm/langtrain?style=flat-square&labelColor=18181b&color=3b82f6" alt="npm downloads" /></a>
     <a href="https://langtrain.dev"><img src="https://img.shields.io/badge/website-langtrain.dev-18181b?style=flat-square&labelColor=18181b" alt="website" /></a>
     <a href="https://langtrain.dev/docs"><img src="https://img.shields.io/badge/docs-documentation-18181b?style=flat-square&labelColor=18181b" alt="documentation" /></a>
-    <a href="https://github.com/langtrain-ai/langtrain_sdk/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/langtrain?style=flat-square&labelColor=18181b&color=3b82f6" alt="license" /></a>
+    <a href="https://github.com/langtrain-dev/langtrain_sdk/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/langtrain?style=flat-square&labelColor=18181b&color=3b82f6" alt="license" /></a>
   </p>
 
   <br />
