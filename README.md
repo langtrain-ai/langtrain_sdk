@@ -194,7 +194,8 @@ main().catch(console.error);
 
 - 🌐 [Official Website](https://langtrain.dev)
 - 📖 [Documentation](https://langtrain.dev/docs)
-- 💬 [Discord Community](https://discord.gg/langtrain)
+- 💬 [X (@LangtrainAI)](https://x.com/LangtrainAI) for release notes
+- 💼 [LinkedIn](https://www.linkedin.com/company/langtrain)
 - 📦 [npm Package](https://www.npmjs.com/package/langtrain)
 
 ---
