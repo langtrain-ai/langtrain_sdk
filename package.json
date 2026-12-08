@@ -30,11 +30,11 @@
   ],
   "homepage": "https://www.langtrain.dev/docs/sdk/node",
   "bugs": {
-    "url": "https://github.com/langtrain-ai/langtrain_sdk/issues"
+    "url": "https://github.com/langtrain-dev/langtrain_sdk/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/langtrain-ai/langtrain_sdk.git"
+    "url": "git+https://github.com/langtrain-dev/langtrain_sdk.git"
   },
   "author": "Langtrain AI",
   "license": "MIT",
