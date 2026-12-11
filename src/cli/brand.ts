@@ -13,9 +13,9 @@ type Paint = (text: string | number | boolean | null | undefined) => string;
 const truecolor = /truecolor|24bit/i.test(process.env.COLORTERM ?? '') || /iTerm|WezTerm|vscode|ghostty/i.test(process.env.TERM_PROGRAM ?? '');
 const rgb = (hex: string): string => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(';');
 
-function paint(hex: string, fallback: Paint): Paint {
-    if (!truecolor) return fallback;
-    return (text) => (kleur.$.enabled ? `\x1b[38;2;${rgb(hex)}m${text}\x1b[39m` : String(text));
+function paint(hex: string, fallback: (text: string) => string): Paint {
+    if (!truecolor) return (text) => fallback(String(text ?? ''));
+    return (text) => (kleur.$.enabled ? `\x1b[38;2;${rgb(hex)}m${text ?? ''}\x1b[39m` : String(text ?? ''));
 }
 
 export const signal = paint(HEX.signal, kleur.yellow);
