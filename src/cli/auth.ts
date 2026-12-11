@@ -1,29 +1,8 @@
 /**
- * auth.ts — Claude Code-style browser authentication
+ * auth.ts — sign in with the browser
  *
- * Experience:
- *
- *   ◆  Welcome to Langtrain
- *
- *   ┌──────────────────────────────────────────────────────────┐
- *   │                                                          │
- *   │   Sign in to Langtrain to start fine-tuning models.     │
- *   │   This will open your browser to authenticate.          │
- *   │                                                          │
- *   └──────────────────────────────────────────────────────────┘
- *
- *   Press Enter to open browser  (Ctrl+C to cancel)
- *   ▸
- *
- *   ✔  Browser opened
- *
- *   ┌──────────────────────────────────────────────────────────┐
- *   │  Didn't open? Visit:                                     │
- *   │  https://app.langtrain.dev/cli-auth?state=…             │
- *   └──────────────────────────────────────────────────────────┘
- *
- *   ◆  Waiting for you to complete sign-in in the browser...
- *   ✔  Authenticated as pritesh@langtrain.ai  ▐ PRO ▌
+ * Shows a ticket, opens auth.langtrain.dev, and waits on a local port for the
+ * browser to come back with a key.
  */
 
 import * as http    from 'http';
@@ -39,7 +18,7 @@ import { promisify } from 'util';
 import { spinner as clackSpinner, note, intro, outro, isCancel, confirm } from '@clack/prompts';
 import { getConfig, saveConfig } from './config';
 import { SubscriptionClient, SubscriptionInfo } from '../index';
-import { colors, showBanner } from './ui';
+import { colors, ticket } from './ui';
 
 const { green, red, yellow, cyan, dim, bold, magenta, bgMagenta, black, gray } = colors;
 const execAsync = promisify(exec);
@@ -94,7 +73,7 @@ function startCallbackServer(port: number, expectedState: string): Promise<{ tok
             const html = (title: string, body: string, ok: boolean) =>
                 `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
                 <style>*{box-sizing:border-box;margin:0;padding:0}
-                body{font-family:"Hanken Grotesk",ui-sans-serif,system-ui,sans-serif;background:#080909;color:#f7f7f7;
+                body{font-family:"Hanken Grotesk",ui-sans-serif,system-ui,sans-serif;background:#080909;color:#f7f7f7;background-image:linear-gradient(#ff8a3d,#ff8a3d);background-size:100% 8px;background-position:0 100%;background-repeat:no-repeat;
                      display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
                 .card{background:#1b1f1e;border:1px solid #444a48;border-radius:16px;
                       padding:40px;max-width:420px;width:100%}
@@ -106,7 +85,7 @@ function startCallbackServer(port: number, expectedState: string): Promise<{ tok
 
             if (error) {
                 res.writeHead(200, { 'Content-Type': 'text/html' });
-                res.end(html('Authentication failed', `<p>${escape(error)}</p><p>Return to your terminal.</p>`, false));
+                res.end(html('Sign in didn\'t work', `<p>${escape(error)}</p><p>Return to your terminal.</p>`, false));
                 server.close();
                 reject(new Error(error));
                 return;
@@ -124,8 +103,8 @@ function startCallbackServer(port: number, expectedState: string): Promise<{ tok
 
             res.writeHead(200, { 'Content-Type': 'text/html' });
             res.end(html(
-                'You\'re signed in!',
-                '<p>Authentication successful.</p><p>You can close this tab and return to your terminal.</p>',
+                'You\'re on board',
+                '<p>Go back to your terminal.</p>',
                 true
             ));
             server.close();
@@ -147,19 +126,6 @@ async function fetchUserInfo(token: string): Promise<{ email?: string; plan?: st
             { params: { api_key: token }, timeout: 6000 });
         return { plan: res.data?.plan };
     } catch { return {}; }
-}
-
-// ─── Box drawing helper ────────────────────────────────────────────────────────
-
-function box(lines: string[], width = 66): string {
-    const pad = (s: string) => {
-        const vis = s.replace(/\x1b\[[0-9;]*m/g, '').length;
-        return s + ' '.repeat(Math.max(0, width - vis - 4));
-    };
-    const top    = `  ╭${'─'.repeat(width - 2)}╮`;
-    const bottom = `  ╰${'─'.repeat(width - 2)}╯`;
-    const rows   = lines.map(l => `  │  ${pad(l)}  │`);
-    return [top, ...rows, bottom].join('\n');
 }
 
 // ─── "Press Enter" prompt ─────────────────────────────────────────────────────
@@ -205,7 +171,7 @@ export async function ensureAuth(): Promise<string> {
 }
 
 /**
- * Claude Code-style browser login.
+ * Sign in with the browser.
  * Called when the user runs `lt login` or when `lt` is run unauthenticated.
  */
 export async function handleLogin(): Promise<void> {
@@ -217,15 +183,10 @@ export async function handleLogin(): Promise<void> {
     const authUrl = `${AUTH_URL}/cli?state=${state}&port=${port}`;
 
     console.log();
-    console.log(box([
-        bold('Sign in to Langtrain'),
-        '',
-        dim('Continue with Google or your company email.'),
-        dim('We\'ll open your browser to complete sign-in.'),
-    ]));
+    console.log(ticket('Sign in to Langtrain', ['With Google or your email, in your browser.']));
     console.log();
 
-    // "Press Enter" prompt — gives the user explicit control, just like Claude Code
+    // "Press Enter" prompt — gives the user explicit control
     try {
         await waitForEnter(`  ${dim('Press')} ${bold('Enter')} ${dim('to open browser')}  ${dim('(Ctrl+C to cancel)')}  `);
     } catch {
@@ -246,16 +207,14 @@ export async function handleLogin(): Promise<void> {
 
     // Always show the URL — user can copy it if needed
     console.log();
-    console.log(box([
-        dim('If the browser didn\'t open, visit this URL:'),
-        '',
-        cyan(authUrl),
-    ]));
+    // On its own line, unboxed, so it copies whole.
+    console.log(dim('  Nothing opened? Go to:'));
+    console.log(`  ${cyan(authUrl)}`);
     console.log();
 
     // Spinner while waiting for the browser callback
     const s = clackSpinner();
-    s.start('Waiting for you to complete sign-in in the browser…');
+    s.start('Waiting for your browser…');
 
     const TIMEOUT_MS = 120_000;
     let result: { token: string };
@@ -267,7 +226,7 @@ export async function handleLogin(): Promise<void> {
                 setTimeout(() => reject(new Error('Timed out after 2 minutes.')), TIMEOUT_MS)
             ),
         ]);
-        s.stop('Sign-in complete');
+        s.stop('Signed in');
     } catch (e: any) {
         s.stop(e.message);
         console.log(dim(`\n  Run ${bold('lt login')} to try again.\n`));
@@ -282,19 +241,11 @@ export async function handleLogin(): Promise<void> {
     saveConfig({ ...config, apiKey: result.token });
     try { fs.chmodSync(CONFIG_PATH, 0o600); } catch {}
 
-    // Plan badge
-    const planBadge =
-        user.plan === 'pro'        ? bgMagenta(black(' PRO '))
-      : user.plan === 'enterprise' ? bgMagenta(black(' ENTERPRISE '))
-      : dim('FREE');
-
     console.log();
-    console.log(box([
-        `${green('✔')}  ${bold('Authenticated')}  ${planBadge}`,
-        '',
-        ...(user.email ? [dim(`Signed in as `) + bold(user.email)] : []),
-        '',
-        dim('Type ') + bold('/help') + dim(' to see all commands.'),
+    console.log(ticket('You\'re on board', [
+        ...(user.plan ? [`${dim('Plan')}  ${user.plan.charAt(0).toUpperCase()}${user.plan.slice(1)}`] : []),
+        ...(user.email ? [`${dim('As')}    ${user.email}`] : []),
+        `${dim('Next')}  lt`,
     ]));
     console.log();
 }
@@ -303,7 +254,7 @@ export async function handleLogout(): Promise<void> {
     const config = getConfig();
     delete config.apiKey;
     saveConfig(config);
-    console.log(green('\n  ✔ Signed out. Run lt login to authenticate again.\n'));
+    console.log(green('\n  ✔ Signed out. Run lt login to sign in again.\n'));
 }
 
 export async function getSubscription(apiKey: string): Promise<SubscriptionInfo | null> {

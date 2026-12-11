@@ -6,94 +6,98 @@ export interface MenuOption {
     hint?: string;
 }
 
-export type MenuState = 'main' | 'agents' | 'text' | 'vision' | 'guard' | 'data' | 'knowledge' | 'settings';
+export type MenuState = 'main' | 'agents' | 'text' | 'vision' | 'guard' | 'data' | 'knowledge' | 'project' | 'settings';
 
 export function getMenu(state: MenuState, plan: SubscriptionInfo | null, isAuthenticated: boolean): MenuOption[] {
 
     // ── Unauthenticated: minimal menu ─────────────────────────
     if (!isAuthenticated) {
         return [
-            { value: 'login', label: '→ Login', hint: 'Sign in with your API key' },
-            { value: 'docs', label: '  Documentation', hint: 'https://www.langtrain.dev/docs' },
-            { value: 'exit', label: '  Exit' }
+            { value: 'login', label: 'Sign in' },
+            { value: 'docs', label: 'Read the docs' },
+            { value: 'exit', label: 'Leave' }
         ];
     }
 
     // ── Authenticated menus ────────────────────────────────────────────────
-    const planLabel = plan?.plan === 'pro' ? 'PRO' : plan?.plan === 'enterprise' ? 'ENTERPRISE' : 'FREE';
+    const planLabel = plan?.plan === 'pro' ? 'Pro' : plan?.plan === 'enterprise' ? 'Enterprise' : 'Starter';
 
     switch (state) {
         case 'main':
             return [
-                { value: 'nav-agents', label: '  Agents', hint: 'Create, run and delete agents' },
-                { value: 'nav-text', label: '  Langtune', hint: 'Train and test text models' },
-                { value: 'nav-vision', label: '  Langvision', hint: 'Train and test image models' },
-                { value: 'nav-data', label: '  Datasets', hint: 'Upload and clean training data' },
-                { value: 'nav-knowledge', label: '  Knowledge', hint: 'What your agents know' },
-                { value: 'nav-guard', label: '  Guardrails', hint: 'Rules that clean your data' },
-                { value: 'init', label: '  Init Project', hint: 'Set up a new project here' },
-                { value: 'deploy', label: '  Deploy', hint: 'Send your project to Langtrain' },
-                { value: 'dev', label: '  Dev server', hint: 'Run it here and reload on change' },
-                { value: 'env', label: '  Secrets', hint: 'Keys your agents use' },
-                { value: 'logs', label: '  Logs', hint: 'Follow an agent as it runs' },
-                { value: 'tokens', label: '  Token Usage', hint: 'What you have used this month' },
-                { value: 'telemetry', label: '  Telemetry', hint: 'Speed and errors of API calls' },
-                { value: 'doctor', label: '  Doctor', hint: 'Find setup problems' },
-                { value: 'nav-settings', label: '  Settings', hint: `Plan: ${planLabel}` },
-                { value: 'exit', label: '  Exit' }
+                { value: 'nav-data', label: 'Data', hint: 'Add and clean your examples' },
+                { value: 'nav-text', label: 'Text models', hint: 'Train and try' },
+                { value: 'nav-vision', label: 'Image models', hint: 'Train and try' },
+                { value: 'nav-agents', label: 'Agents', hint: 'Make and run' },
+                { value: 'nav-project', label: 'This project', hint: 'Set up, run and deploy' },
+                { value: 'nav-settings', label: 'Settings', hint: planLabel },
+                { value: 'exit', label: 'Leave' }
+            ];
+
+        case 'project':
+            return [
+                { value: 'init', label: 'Set up', hint: 'Start a project in this folder' },
+                { value: 'dev', label: 'Run here', hint: 'Reloads as you edit' },
+                { value: 'deploy', label: 'Deploy', hint: 'Send it to Langtrain' },
+                { value: 'logs', label: 'Logs', hint: 'Follow an agent as it runs' },
+                { value: 'env', label: 'Secrets', hint: 'Keys your agents use' },
+                { value: 'back', label: '← Back' }
             ];
 
         case 'agents':
             return [
-                { value: 'agent-list', label: 'List & Run Agents', hint: 'Chat with active agents' },
-                { value: 'agent-create', label: 'Create New Agent', hint: 'Deploy a new agent' },
-                { value: 'agent-delete', label: 'Delete Agent', hint: 'Remove an agent' },
+                { value: 'agent-list', label: 'Run an agent', hint: 'Chat with one' },
+                { value: 'agent-create', label: 'New agent' },
+                { value: 'agent-delete', label: 'Delete an agent' },
                 { value: 'back', label: '← Back' }
             ];
 
         case 'text':
             return [
-                { value: 'tune-finetune', label: 'Fine-tune Text Model', hint: 'Teach a model your data' },
-                { value: 'tune-list', label: 'List Jobs', hint: 'Check training status' },
-                { value: 'tune-generate', label: 'Generate Text', hint: 'Test your models' },
+                { value: 'tune-finetune', label: 'Train', hint: 'Teach a model your data' },
+                { value: 'tune-list', label: 'Training runs', hint: 'See how they are going' },
+                { value: 'tune-generate', label: 'Try a model' },
                 { value: 'back', label: '← Back' }
             ];
 
         case 'data':
             return [
-                { value: 'data-list', label: 'List Datasets', hint: 'View uploaded files' },
-                { value: 'data-upload', label: 'Upload Dataset', hint: 'Upload JSONL for training' },
-                { value: 'data-refine', label: 'Refine Dataset', hint: 'Clean it with your rules' },
+                { value: 'data-list', label: 'Your data' },
+                { value: 'data-upload', label: 'Add data', hint: 'A JSONL file' },
+                { value: 'nav-guard', label: 'Rules', hint: 'What to clean out' },
+                { value: 'nav-knowledge', label: 'Knowledge', hint: 'What your agents know' },
+                { value: 'data-refine', label: 'Clean data', hint: 'With your rules' },
                 { value: 'back', label: '← Back' }
             ];
 
         case 'knowledge':
             return [
-                { value: 'knowledge-entities', label: 'Explore Entities', hint: 'People, places and topics found' },
+                { value: 'knowledge-entities', label: 'People, places and topics', hint: 'Found in your data' },
                 { value: 'back', label: '← Back' }
             ];
 
         case 'guard':
             return [
-                { value: 'guard-list', label: 'List Guardrails', hint: 'View active rules' },
-                { value: 'guard-create', label: 'Create Guardrail', hint: 'Add a rule' },
+                { value: 'guard-list', label: 'Your rules' },
+                { value: 'guard-create', label: 'Add a rule' },
                 { value: 'back', label: '← Back' }
             ];
 
         case 'vision':
             return [
-                { value: 'vision-finetune', label: 'Fine-tune Vision Model', hint: 'Teach a model your images' },
-                { value: 'vision-generate', label: 'Generate Vision Response', hint: 'Test vision models' },
+                { value: 'vision-finetune', label: 'Train', hint: 'Teach a model your images' },
+                { value: 'vision-generate', label: 'Try a model' },
                 { value: 'back', label: '← Back' }
             ];
 
         case 'settings':
             return [
-                { value: 'status', label: `Subscription (${planLabel})`, hint: 'View plan details' },
-                { value: 'tokens', label: 'Token Usage', hint: 'View consumption' },
-                { value: 'telemetry', label: 'Telemetry', hint: 'Session & API health' },
-                { value: 'login', label: 'Update API Key', hint: 'Use a different key' },
-                { value: 'logout', label: 'Logout', hint: 'Sign out on this computer' },
+                { value: 'status', label: 'Plan', hint: planLabel },
+                { value: 'tokens', label: 'Usage', hint: 'This month' },
+                { value: 'telemetry', label: 'Connection', hint: 'Is Langtrain reachable' },
+                { value: 'doctor', label: 'Check setup', hint: 'Find problems' },
+                { value: 'login', label: 'Sign in again', hint: 'Use another account' },
+                { value: 'logout', label: 'Sign out' },
                 { value: 'back', label: '← Back' }
             ];
 

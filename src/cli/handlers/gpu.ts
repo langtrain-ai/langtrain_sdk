@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { fetchGpuTiers } from './gpuTiers';
-import { spinner, showError, showWarning, colors } from '../ui';
+import { spinner, showError, showWarning, colors, createTable } from '../ui';
 
 const { green, red, yellow, cyan, bold, dim, magenta } = colors;
 
@@ -38,46 +38,19 @@ export async function handleGpuStatus(apiKey: string, baseUrl?: string): Promise
     }
 
     // ── GPU Availability Table ────────────────────────────────────────────
-    console.log('\n  ' + bold(magenta('GPU Availability')));
-    console.log(dim('  ┌──────────────────────┬──────────┬───────┬──────────┬──────────┐'));
-    console.log(
-        '  ' + dim('│') + bold(padEnd('  GPU', 22)) +
-        dim('│') + bold(padEnd('  VRAM', 10)) +
-        dim('│') + bold(padEnd('  ×', 7)) +
-        dim('│') + bold(padEnd('  $/hr', 10)) +
-        dim('│') + bold(padEnd('  For', 10)) +
-        dim('│')
-    );
-    console.log(dim('  ├──────────────────────┼──────────┼───────┼──────────┼──────────┤'));
-
+    console.log();
     if (gpus.length === 0) {
-        console.log(dim('  │  No GPU data available                                          │'));
+        console.log(dim('  No GPUs listed.'));
     } else {
-        gpus.forEach((g: any) => {
-            const name = (g.name || 'Unknown').substring(0, 20);
-            const vram = `${g.vram_gb || '?'}GB`;
-            const count = `×${g.count || 1}`;
-            const price = `$${(g.price_per_hour || 0).toFixed(2)}`;
-            // The API lists tiers and prices, not live availability.
-            const status = dim(String(g.recommended_for || '').slice(0, 10));
-
-            console.log(
-                '  ' + dim('│') + '  ' + padEnd(cyan(String(name)), 22) +
-                dim('│') + '  ' + padEnd(vram, 8) +
-                dim('│') + '  ' + padEnd(count, 5) +
-                dim('│') + '  ' + padEnd(yellow(price), 10) +
-                dim('│') + '  ' + padEnd(status, 12) +
-                dim('│')
-            );
-        });
+        // The API lists tiers and prices, not live availability.
+        const table = createTable(['GPU', 'Memory', 'Count', 'Per hour', 'Good for']);
+        gpus.forEach((g: any) => table.push([cyan(g.name || 'Unknown'), `${g.vram_gb || '?'} GB`, `×${g.count || 1}`, `$${(g.price_per_hour || 0).toFixed(2)}`, dim(String(g.recommended_for || ''))]));
+        console.log(table.toString());
     }
-
-    console.log(dim('  └──────────────────────┴──────────┴───────┴──────────┴──────────┘'));
 
     // ── Usage Section ─────────────────────────────────────────────────────
     if (usage) {
-        console.log('\n  ' + bold('Current Usage:'));
-        console.log(dim('  ──────────────────────────────────────'));
+        console.log('\n  ' + bold('This month'));
         if (usage.active_jobs !== undefined) {
             console.log(`  ${dim('Active Jobs:')}      ${yellow(String(usage.active_jobs))}`);
         }
@@ -90,9 +63,8 @@ export async function handleGpuStatus(apiKey: string, baseUrl?: string): Promise
         if (usage.estimated_cost !== undefined) {
             console.log(`  ${dim('Est. Cost:')}       ${green('$' + Number(usage.estimated_cost).toFixed(2))}`);
         }
-        console.log(dim('  ──────────────────────────────────────'));
     } else {
-        console.log('\n  ' + dim('Usage data not available (check API key).'));
+        console.log(dim('\n  No usage to show.'));
     }
 
     console.log('');

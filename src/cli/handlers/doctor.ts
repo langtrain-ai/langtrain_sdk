@@ -1,10 +1,10 @@
-import { intro, outro, showSuccess, showError, showWarning, showInfo, spinner, colors } from '../ui';
+import { intro, showSuccess, showWarning, spinner, colors } from '../ui';
 import { getConfig } from '../config';
 import { getSubscription } from '../auth';
 import os from 'os';
 
 export async function handleDoctor() {
-    intro('Running Langtrain Doctor...');
+    intro('Checking your setup');
 
     const s = spinner();
     let issues = 0;
@@ -15,8 +15,8 @@ export async function handleDoctor() {
     const platform = os.platform();
     const arch = os.arch();
 
-    if (parseInt(nodeVersion.replace('v', '').split('.')[0]) < 18) {
-        s.stop(colors.red(`Node.js version ${nodeVersion} is outdated. Please upgrade to v18+.`));
+    if (parseInt(nodeVersion.replace('v', '').split('.')[0]) < 20) {
+        s.stop(colors.red(`Node.js version ${nodeVersion} is too old. Langtrain needs 20.19 or newer.`));
         issues++;
     } else {
         s.stop(`Node.js ${nodeVersion} (${platform} ${arch})`);
@@ -26,18 +26,20 @@ export async function handleDoctor() {
     s.start('Checking configuration...');
     const config = getConfig();
     if (!config.apiKey) {
-        s.stop(colors.yellow('API Key is missing. Run `langtrain login` or set LANGTRAIN_API_KEY.'));
+        s.stop(colors.yellow('Not signed in. Run lt login.'));
         issues++;
     } else {
-        s.stop('Configuration found.');
+        s.stop('Signed in');
 
         // 3. Check API Connectivity
         s.start('Checking API connectivity...');
         try {
             const plan = await getSubscription(config.apiKey);
-            s.stop(`Connected to Langtrain Cloud (Plan: ${colors.green(plan?.plan || 'unknown')})`);
+            // getSubscription answers null when it can't reach the server.
+            if (!plan) throw new Error('no answer');
+            s.stop(`Langtrain answers (${plan.plan} plan)`);
         } catch (e: any) {
-            s.stop(colors.red(`Failed to connect to Langtrain Cloud: ${e.message}`));
+            s.stop(colors.red(`Can't reach Langtrain: ${e.message}`));
             issues++;
         }
     }
@@ -45,10 +47,9 @@ export async function handleDoctor() {
     console.log(''); // Spacer
 
     if (issues === 0) {
-        showSuccess('Your Langtrain environment is healthy! Ready to build.');
+        showSuccess('All good.');
     } else {
-        showWarning(`Found ${issues} issue(s). Please resolve them for the best experience.`);
+        showWarning(`${issues} to fix.`);
     }
 
-    outro('Doctor check complete.');
 }

@@ -1,10 +1,11 @@
 import { text, select, confirm, password, isCancel, cancel, note } from '@clack/prompts';
 import { black, gray, bold, dim, white } from 'kleur/colors';
+import { board, stops } from './line';
 import { amber, badge, mint, rose, signal, sky } from './brand';
 
 // The commands ask for colours by their old names; each is a brand colour now.
 const magenta = signal;
-const cyan = sky;
+const cyan = signal;
 const blue = sky;
 const green = mint;
 const yellow = amber;
@@ -15,53 +16,47 @@ const bgMagenta = badge;
 export { text, select, confirm, password, isCancel, cancel, note };
 
 export function showBanner(version: string) {
-    console.clear();
-    const banner = `
-    ██╗      █████╗ ███╗   ██╗ ██████╗████████╗██████╗  █████╗ ██╗███╗   ██╗
-    ██║     ██╔══██╗████╗  ██║██╔════╝╚══██╔══╝██╔══██╗██╔══██╗██║████╗  ██║
-    ██║     ███████║██╔██╗ ██║██║  ███╗  ██║   ██████╔╝███████║██║██╔██╗ ██║
-    ██║     ██╔══██║██║╚██╗██║██║   ██║  ██║   ██╔══██╗██╔══██║██║██║╚██╗██║
-    ███████╗██║  ██║██║ ╚████║╚██████╔╝  ██║   ██║  ██║██║  ██║██║██║ ╚████║
-    ╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝   ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝
-    `;
-    console.log(signal(banner));
-
-    console.log(`${badge(` Langtrain SDK v${version} `)}\n`);
+    console.log();
+    console.log(`  ${board('Langtrain')}  ${dim(version)}`);
+    console.log();
+    console.log(stops(['Add data', 'Train', 'Run it']));
+    console.log();
 }
 
 export function intro(message: string) {
-    console.log(magenta(`◆ ${message}`));
+    console.log(`\n  ${magenta('◉')} ${bold(message)}`);
 }
 
 export function outro(message: string) {
-    console.log(gray(`└ ${message}`));
+    console.log(`  ${dim(message)}\n`);
 }
 
 export function spinner() {
     return {
-        start: (msg: string) => process.stdout.write(`${magenta('●')} ${msg}\r`),
+        start: (msg: string) => { if (process.stdout.isTTY) process.stdout.write(`  ${magenta('◉')} ${msg}\r`); },
         stop: (msg?: string) => {
-            if (msg) console.log(`${green('✔')} ${msg}`);
+            if (process.stdout.isTTY) process.stdout.write('\x1b[K');
+            if (msg) console.log(`  ${green('✔')} ${msg}`);
             else console.log(''); // Newline
         },
-        message: (msg: string) => process.stdout.write(`${magenta('●')} ${msg}\r`)
+        message: (msg: string) => { if (process.stdout.isTTY) process.stdout.write(`\x1b[K  ${magenta('◉')} ${msg}\r`); }
     };
 }
 
 export function showError(message: string) {
-    console.log(red(`✖ Error: ${message}`));
+    console.log(red(`  ✖ ${message}`));
 }
 
 export function showSuccess(message: string) {
-    console.log(green(`✔ ${message}`));
+    console.log(green(`  ✔ ${message}`));
 }
 
 export function showWarning(message: string) {
-    console.log(yellow(`⚠ Warning: ${message}`));
+    console.log(yellow(`  ! ${message}`));
 }
 
 export function showInfo(message: string) {
-    console.log(blue(`ℹ ${message}`));
+    console.log(dim(`  ${message}`));
 }
 
 export function showDim(message: string) {
@@ -76,4 +71,5 @@ export const colors = {
 };
 
 export * from './components/Table';
+export * from './line';
 

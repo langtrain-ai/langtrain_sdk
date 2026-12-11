@@ -1,8 +1,7 @@
 /**
  * session.ts — Persistent REPL session state
  *
- * Maintains context across commands within a single CLI session,
- * similar to how Claude Code remembers context across turns.
+ * What the CLI remembers between commands.
  */
 
 export interface ActiveJob {
