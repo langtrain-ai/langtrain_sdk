@@ -118,7 +118,7 @@ function getMessageForState(state: MenuState): string {
         case 'agents': return 'Agents:';
         case 'text': return 'Langtune (Text):';
         case 'vision': return 'Langvision (Vision):';
-        case 'knowledge': return 'Intelligence Storage:';
+        case 'knowledge': return 'Knowledge:';
         case 'guard': return 'Guardrails:';
         case 'settings': return 'Settings:';
         default: return 'Select an option:';
@@ -131,16 +131,16 @@ export async function main() {
 
     program
         .name('langtrain')
-        .description('Langtrain CLI — Fine-tuning, Agents, and AI Ops')
+        .description('Train and run your own AI from the terminal')
         .version(version);
 
     // ── Standalone commands (work without interactive mode) ─────────────
     program.command('init')
-        .description('Initialize a new Langtrain project')
+        .description('Set up a new project in this folder')
         .action(handleInit);
 
     program.command('deploy')
-        .description('Deploy configuration to Langtrain Cloud')
+        .description('Send this project to Langtrain')
         .action(async () => {
             const config = getConfig();
             const ai = new Langtrain({ apiKey: config.apiKey || '', baseUrl: config.baseUrl });
@@ -148,7 +148,7 @@ export async function main() {
         });
 
     program.command('dev')
-        .description('Start local development server')
+        .description('Run the project here and reload on change')
         .action(async () => {
             const config = getConfig();
             const ai = new Langtrain({ apiKey: config.apiKey || '', baseUrl: config.baseUrl });
@@ -156,7 +156,7 @@ export async function main() {
         });
 
     program.command('env')
-        .description('Manage secrets and environment variables')
+        .description('Manage the keys your agents use')
         .action(async () => {
             const config = getConfig();
             const ai = new Langtrain({ apiKey: config.apiKey || '', baseUrl: config.baseUrl });
@@ -164,7 +164,7 @@ export async function main() {
         });
 
     program.command('logs [agent]')
-        .description('Stream logs from a deployed agent')
+        .description('Follow a running agent')
         .action(async (agent) => {
             const config = getConfig();
             const ai = new Langtrain({ apiKey: config.apiKey || '', baseUrl: config.baseUrl });
@@ -172,37 +172,37 @@ export async function main() {
         });
 
     program.command('login')
-        .description('Authenticate with your API key')
+        .description('Sign in with your API key')
         .action(async () => {
             await handleLogin();
         });
 
     program.command('logout')
-        .description('Clear stored credentials')
+        .description('Sign out on this computer')
         .action(async () => {
             await handleLogout();
         });
 
     program.command('tokens')
-        .description('View token usage for current period')
+        .description('See what you have used this month')
         .action(handleTokens);
 
     program.command('telemetry')
-        .description('View detailed API telemetry and metrics')
+        .description('See the speed and errors of API calls')
         .action(handleTelemetry);
 
     program.command('doctor')
-        .description('Run diagnostics on your environment, configuration, and API connectivity')
+        .description('Check your setup and find problems')
         .action(handleDoctor);
 
     program.command('status')
-        .description('View your subscription status and quota')
+        .description('See your plan and limits')
         .action(async () => {
             await handleSubscriptionStatus();
         });
 
     program.command('knowledge')
-        .description('View intelligence storage and knowledge entities')
+        .description('See what your agents know')
         .action(async () => {
             const config = getConfig();
             const ai = new Langtrain({ apiKey: config.apiKey || '', baseUrl: config.baseUrl });
@@ -210,7 +210,7 @@ export async function main() {
         });
 
     // ── Agent commands ─────────────────────────────────────────────────
-    const agentCommand = program.command('agent').description('Manage autonomous agents');
+    const agentCommand = program.command('agent').description('Create, list and delete agents');
     agentCommand.command('list')
         .description('List available agents')
         .action(async () => {
@@ -234,7 +234,7 @@ export async function main() {
         });
 
     // ── Tune commands ──────────────────────────────────────────────────
-    const tuneCommand = program.command('tune').description('Text model fine-tuning and inference (Langtune)');
+    const tuneCommand = program.command('tune').description('Train and test text models (Langtune)');
     tuneCommand.command('list')
         .description('List fine-tuning jobs')
         .action(async () => {
@@ -243,14 +243,14 @@ export async function main() {
             await handleTuneList(ai.training);
         });
     tuneCommand.command('train')
-        .description('Launch fine-tuning for text models')
+        .description('Start training a text model')
         .action(async () => {
             const config = getConfig();
             const ai = new Langtrain({ apiKey: config.apiKey || '', baseUrl: config.baseUrl });
             await handleTuneFinetune(ai.tune, ai.models);
         });
     tuneCommand.command('generate')
-        .description('Generate completions from a fine-tuned model')
+        .description('Ask a trained model a question')
         .action(async () => {
             const config = getConfig();
             const ai = new Langtrain({ apiKey: config.apiKey || '', baseUrl: config.baseUrl });
@@ -258,16 +258,16 @@ export async function main() {
         });
 
     // ── Vision commands ────────────────────────────────────────────────
-    const visionCommand = program.command('vision').description('Multimodal & vision model tuning (Langvision)');
+    const visionCommand = program.command('vision').description('Train and test image models (Langvision)');
     visionCommand.command('train')
-        .description('Launch vision model fine-tuning')
+        .description('Start training an image model')
         .action(async () => {
             const config = getConfig();
             const ai = new Langtrain({ apiKey: config.apiKey || '', baseUrl: config.baseUrl });
             await handleVisionFinetune(ai.vision, ai.models);
         });
     visionCommand.command('generate')
-        .description('Run multimodal vision inference')
+        .description('Ask a model about an image')
         .action(async () => {
             const config = getConfig();
             const ai = new Langtrain({ apiKey: config.apiKey || '', baseUrl: config.baseUrl });
@@ -294,7 +294,7 @@ export async function main() {
         });
 
     dataCommand.command('refine [fileId]')
-        .description('Refine a dataset using guardrails')
+        .description('Clean a dataset with your rules')
         .action(async (fileId) => {
             const config = getConfig();
             const ai = new Langtrain({ apiKey: config.apiKey || '', baseUrl: config.baseUrl });
