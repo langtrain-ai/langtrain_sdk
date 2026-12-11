@@ -1,9 +1,9 @@
 /**
  * repl.ts — Interactive REPL Loop
  *
- * The Claude Code-style terminal experience for Langtrain:
+ * Langtrain in the terminal:
  *
- *   • Persistent readline loop with custom prompt (❯)
+ *   • Persistent readline loop with custom prompt (◉)
  *   • Slash commands: /train /chat /status /watch /jobs /gpu …
  *   • Natural language: "train llama on my data" → /train
  *   • @file references: @data.jsonl auto-uploads and tracks in session
@@ -19,7 +19,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
 
-import { colors, showBanner } from './ui';
+import { colors, pad, showBanner } from './ui';
 import packageJson from '../../package.json';
 import { getSession, initSession, sessionContext } from './session';
 import { findCommand, parseArgs, getAllCommands, completionList, CommandContext } from './commands';
@@ -52,7 +52,7 @@ function appendHistory(line: string) {
 function buildPrompt(): string {
   const ctx = sessionContext();
   const prefix = ctx ? dim(`[${ctx}] `) : '';
-  return `${prefix}${cyan('❯')} `;
+  return `${prefix}${cyan('◉')} `;
 }
 
 // ─── @file handler ───────────────────────────────────────────────────────────
@@ -136,7 +136,7 @@ async function dispatch(
   const intent = parseNaturalLanguage(trimmed);
   if (intent) {
     const formatted = formatIntent(intent);
-    console.log(`  ${dim('→')} Detected: ${cyan(formatted)}`);
+    console.log(`  ${dim('→')} ${cyan(formatted)}`);
     console.log();
 
     const cmd = findCommand(intent.command);
@@ -167,28 +167,18 @@ async function dispatch(
   }
 
   // ── Unrecognised ─────────────────────────────────────────────────────────
-  console.log(`  ${dim('I didn\'t understand that. Try:')}`);
+  console.log(`  I didn't get that. Try:`);
   console.log(`  ${dim('  /help')}  ${dim('for all commands')}`);
-  console.log(`  ${dim('  "train llama-3 on data.jsonl"  ·  "check status"  ·  "chat with my model"')}`);
+  console.log(`  ${dim('  "train on data.jsonl"  ·  "check status"')}`);
 }
 
 // ─── Startup tips ─────────────────────────────────────────────────────────────
 
 function showWelcomeTips(hasActiveJob: boolean) {
-  console.log();
-  if (hasActiveJob) {
-    const s = getSession();
-    console.log(`  ${bold('Active job:')} ${cyan(s.activeJob!.id)}`);
-    console.log(`  ${dim('/watch to stream metrics  ·  /status to check progress')}`);
-  } else {
-    console.log(`  ${dim('Quick start:')}`);
-    console.log(`  ${cyan('/train')} ${dim('@data.jsonl  ·  fine-tune a model')}`);
-    console.log(`  ${cyan('/analyze')} ${dim('@data.jsonl  ·  inspect your dataset')}`);
-    console.log(`  ${cyan('/chat')} ${dim('  ·  talk to a deployed model')}`);
-    console.log(`  ${cyan('/help')} ${dim('  ·  all commands')}`);
-  }
-  console.log();
-  console.log(dim('  Ctrl+C cancel  ·  Ctrl+D exit  ·  ↑↓ history'));
+  const rows = hasActiveJob
+    ? [['/watch', 'follow your training run'], ['/status', 'see how far it is']]
+    : [['/train', 'teach a model your data'], ['/chat', 'talk to a model'], ['/help', 'everything else']];
+  rows.forEach(([cmd, what]) => console.log(`  ${pad(cyan(cmd), 10)}${dim(what)}`));
   console.log();
 }
 
@@ -239,7 +229,7 @@ export async function startRepl(clients: CommandContext['clients']): Promise<voi
 
   // Ctrl+D — exit cleanly
   rl.on('close', () => {
-    console.log(`\n${dim('  Goodbye! 👋')}\n`);
+    console.log(`\n${dim('  See you soon.')}\n`);
     process.exit(0);
   });
 

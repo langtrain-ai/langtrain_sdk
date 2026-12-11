@@ -15,7 +15,7 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "test": "npm run build && node --test test/contract.test.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
     "postinstall": "node dist/cli.js --first-run || true",
     "typecheck": "tsc --noEmit -p ."
   },

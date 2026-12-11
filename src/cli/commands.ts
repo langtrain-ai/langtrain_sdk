@@ -6,7 +6,7 @@
  *   - description (shown in /help)
  *   - execute() — the actual implementation
  *
- * Commands are Claude Code-style: they run inline in the REPL,
+ * Commands run inline in the REPL,
  * stream output to stdout, and update session state on completion.
  */
 
@@ -16,7 +16,7 @@ import * as readline from 'readline';
 import axios from 'axios';
 import { fetchGpuTiers } from './handlers/gpuTiers';
 
-import { colors, spinner, showError, showSuccess, showWarning, showInfo } from './ui';
+import { colors, spinner, showError, stops, pad, ticket, createTable, showSuccess, showWarning, showInfo } from './ui';
 import { getSession, setActiveJob, setActiveModel, setActiveDataset, addFileRef, clearChatHistory, pushChatMessage, clearActiveJob } from './session';
 import { handleStreamJob } from './handlers/train';
 import { handleAlignFlow } from './handlers/align';
@@ -197,16 +197,17 @@ const cmdTrain: Command = {
     const seqlen  = Number(ctx.flags.seqlen) || 2048;
 
     // ── Show plan ─────────────────────────────────────────────────────────
-    console.log(`  ${bold('Training Plan')}`);
-    console.log(`  ${dim('Model:')}   ${cyan(model)}`);
-    console.log(`  ${dim('Method:')}  ${yellow(method)}`);
-    console.log(`  ${dim('Dataset:')} ${dataset.name}  (${dataset.id.slice(-8)})`);
-    console.log(`  ${dim('Rank:')}    ${rank}   ${dim('Epochs:')} ${epochs}   ${dim('SeqLen:')} ${seqlen}`);
+    console.log(ticket(model, [
+      `${dim('Data')}      ${dataset.name}`,
+      `${dim('Method')}    ${method}`,
+      `${dim('Rounds')}    ${epochs}`,
+      `${dim('Rank')}      ${rank}   ${dim('Length')} ${seqlen}`,
+    ]));
     console.log();
 
     if (!ctx.flags.yes && !ctx.flags.y) {
       const { confirm, isCancel } = await import('@clack/prompts');
-      const go = await confirm({ message: 'Launch training?' });
+      const go = await confirm({ message: 'Start training?' });
       if (!go || isCancel(go)) { console.log(dim('  Cancelled.')); return; }
     }
 
@@ -622,17 +623,9 @@ const cmdGpu: Command = {
 
       console.log();
       console.log(`  ${bold('GPU tiers')}`);
-      console.log(`  ${dim('┌──────────────────────┬──────────┬───────┬──────────┐')}`);
-      console.log(`  ${dim('│')} ${bold('GPU                  ')} ${dim('│')} ${bold('VRAM    ')} ${dim('│')} ${bold('Count')} ${dim('│')} ${bold('$/hr    ')} ${dim('│')}`);
-      console.log(`  ${dim('├──────────────────────┼──────────┼───────┼──────────┤')}`);
-      gpus.forEach((g: any) => {
-        const name  = (g.name || 'Unknown').slice(0, 20).padEnd(20);
-        const vram  = `${g.vram_gb || '?'}GB`.padEnd(6);
-        const count = `×${g.count || 1}`.padEnd(4);
-        const price = `$${(g.price_per_hour || 0).toFixed(2)}`.padEnd(6);
-        console.log(`  ${dim('│')} ${cyan(name)}  ${dim('│')} ${vram}  ${dim('│')} ${count}  ${dim('│')} ${yellow(price)}  ${dim('│')}`);
-      });
-      console.log(`  ${dim('└──────────────────────┴──────────┴───────┴──────────┘')}`);
+      const table = createTable(['GPU', 'Memory', 'Count', 'Per hour']);
+      gpus.forEach((g: any) => table.push([cyan(g.name || 'Unknown'), `${g.vram_gb || '?'} GB`, `×${g.count || 1}`, `$${(g.price_per_hour || 0).toFixed(2)}`]));
+      console.log(table.toString());
       console.log();
     } catch (e: any) {
       s.stop(red(String(e?.message ?? e)));
@@ -714,19 +707,18 @@ const cmdHelp: Command = {
     }
 
     console.log();
-    console.log(`  ${bold('Langtrain')}  ${dim('— Fine-tune LLMs from your terminal')}`);
+    console.log(stops(['Add data', 'Train', 'Run it']));
     console.log();
-    console.log(`  ${bold('Commands')}`);
     all.forEach(cmd => {
       const aliases = cmd.aliases ? dim(` (${cmd.aliases.join(', ')})`) : '';
-      console.log(`  ${cyan(('/' + cmd.name).padEnd(12))}${aliases.padEnd(12)}  ${dim(cmd.description)}`);
+      console.log(`  ${pad(cyan('/' + cmd.name) + aliases, 20)}${dim(cmd.description)}`);
     });
     console.log();
-    console.log(`  ${bold('Natural language')}  — Just describe what you want:`);
-    console.log(`  ${dim('  "train llama-3 on my data"  ·  "analyze data.jsonl"  ·  "check job status"')}`);
+    console.log('  Or just say it:');
+    console.log(`  ${dim('  "train on data.jsonl"  ·  "check status"')}`);
     console.log();
-    console.log(`  ${bold('@file references')}  — Reference local files directly:`);
-    console.log(`  ${dim('  @data.jsonl  (auto-uploads and remembers for the session)')}`);
+    console.log('  Add a file:');
+    console.log(`  ${dim('  @data.jsonl')}`);
     console.log();
     console.log(`  ${dim('Ctrl+C  cancel current operation  ·  Ctrl+D  exit')}`);
     console.log();
@@ -742,7 +734,7 @@ const cmdQuit: Command = {
   description: 'Exit Langtrain CLI.',
   async execute() {
     const { outro } = await import('@clack/prompts');
-    outro(dim('Goodbye! 👋'));
+    outro(dim('See you soon.'));
     process.exit(0);
   },
 };
