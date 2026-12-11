@@ -1,4 +1,4 @@
-import { text, select, confirm, isCancel, cancel, spinner, intro, red, green, yellow, gray, bgMagenta, black, gradient, createTable } from '../ui';
+import { text, select, confirm, isCancel, cancel, spinner, intro, red, green, yellow, gray, bgMagenta, black, createTable } from '../ui';
 import { AgentClient, ModelClient } from '../../index';
 
 export async function handleAgentCreate(client: AgentClient, modelClient: ModelClient) {
@@ -173,9 +173,9 @@ export async function handleAgentRun(client: AgentClient, agentId: string, agent
             const result = await client.execute(agentId, initialMessage, [], conversationId);
             s.stop();
             if ((result.output as any)?.response) {
-                console.log(gradient.pastel(`Agent: ${(result.output as any).response}`));
+                console.log(`Agent: ${(result.output as any).response}`);
             } else {
-                console.log(gradient.pastel(`Agent: ${JSON.stringify(result.output)}`));
+                console.log(`Agent: ${JSON.stringify(result.output)}`);
             }
             conversationId = result.conversation_id;
         } catch (e: any) {
@@ -201,9 +201,9 @@ export async function handleAgentRun(client: AgentClient, agentId: string, agent
             s.stop();
 
             if ((result.output as any)?.response) {
-                console.log(gradient.pastel(`Agent: ${(result.output as any).response}`));
+                console.log(`Agent: ${(result.output as any).response}`);
             } else {
-                console.log(gradient.pastel(`Agent: ${JSON.stringify(result.output)}`));
+                console.log(`Agent: ${JSON.stringify(result.output)}`);
             }
 
             conversationId = result.conversation_id;

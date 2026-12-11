@@ -10,11 +10,11 @@ export type MenuState = 'main' | 'agents' | 'text' | 'vision' | 'guard' | 'data'
 
 export function getMenu(state: MenuState, plan: SubscriptionInfo | null, isAuthenticated: boolean): MenuOption[] {
 
-    // ── Unauthenticated: Claude-style minimal menu ─────────────────────────
+    // ── Unauthenticated: minimal menu ─────────────────────────
     if (!isAuthenticated) {
         return [
             { value: 'login', label: '→ Login', hint: 'Authenticate with your API key' },
-            { value: 'docs', label: '  Documentation', hint: 'https://docs.langtrain.dev' },
+            { value: 'docs', label: '  Documentation', hint: 'https://www.langtrain.dev/docs' },
             { value: 'exit', label: '  Exit' }
         ];
     }

@@ -89,23 +89,24 @@ function startCallbackServer(port: number, expectedState: string): Promise<{ tok
             const state = url.searchParams.get('state') || '';
             const error = url.searchParams.get('error') || '';
 
+            // `error` comes from the URL, so it is escaped before it reaches the page.
+            const escape = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
             const html = (title: string, body: string, ok: boolean) =>
-                `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title>
+                `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
                 <style>*{box-sizing:border-box;margin:0;padding:0}
-                body{font-family:-apple-system,sans-serif;background:#09090b;color:#fafafa;
+                body{font-family:"Hanken Grotesk",ui-sans-serif,system-ui,sans-serif;background:#080909;color:#f7f7f7;
                      display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
-                .card{background:#18181b;border:1px solid #27272a;border-radius:12px;
-                      padding:40px;max-width:420px;width:100%;text-align:center}
-                .logo{font-size:2rem;font-weight:800;letter-spacing:-1px;margin-bottom:16px}
-                h1{font-size:1.3rem;margin-bottom:12px}p{color:#a1a1aa;line-height:1.6;margin-top:8px}
-                .icon{font-size:3rem;margin-bottom:16px}</style></head>
-                <body><div class="card"><div class="logo">⚡ Langtrain</div>
-                <div class="icon">${ok ? '✅' : '❌'}</div>
-                <h1>${title}</h1>${body}</div></body></html>`;
+                .card{background:#1b1f1e;border:1px solid #444a48;border-radius:16px;
+                      padding:40px;max-width:420px;width:100%}
+                .brand{font-weight:600;color:#bec0c0;margin-bottom:24px}
+                .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px;background:${ok ? '#8fe3c8' : '#f87478'}}
+                h1{font-size:1.75rem;letter-spacing:-.03em;line-height:1.1}p{color:#bec0c0;line-height:1.6;margin-top:12px}</style></head>
+                <body><main class="card"><div class="brand"><span class="dot"></span>Langtrain</div>
+                <h1>${title}</h1>${body}</main></body></html>`;
 
             if (error) {
                 res.writeHead(200, { 'Content-Type': 'text/html' });
-                res.end(html('Authentication failed', `<p>${error}</p><p>Return to your terminal.</p>`, false));
+                res.end(html('Authentication failed', `<p>${escape(error)}</p><p>Return to your terminal.</p>`, false));
                 server.close();
                 reject(new Error(error));
                 return;
@@ -124,7 +125,7 @@ function startCallbackServer(port: number, expectedState: string): Promise<{ tok
             res.writeHead(200, { 'Content-Type': 'text/html' });
             res.end(html(
                 'You\'re signed in!',
-                '<p>Authentication successful.</p><p style="color:#71717a">You can close this tab and return to your terminal.</p>',
+                '<p>Authentication successful.</p><p>You can close this tab and return to your terminal.</p>',
                 true
             ));
             server.close();

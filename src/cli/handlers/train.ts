@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { fetchGpuTiers } from './gpuTiers';
 import * as readline from 'readline';
-import { text, select, confirm, isCancel, cancel, spinner, intro, showError, showSuccess, showWarning, showInfo, colors, gradient } from '../ui';
+import { text, select, confirm, isCancel, cancel, spinner, intro, showError, showSuccess, showWarning, showInfo, colors } from '../ui';
 import { getConfig } from '../config';
 import { TrainingClient, FileClient } from '../../index';
 
