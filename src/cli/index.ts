@@ -369,7 +369,7 @@ export async function main() {
                                 if (authed) { try { plan = await getSubscription(apiKey); } catch {} clients = buildClients(apiKey, config.baseUrl); }
                                 break;
                             case 'logout': await handleLogout(); apiKey = ''; authed = false; plan = null; clients = null; break;
-                            case 'docs': console.log(colors.cyan('\n  📖 https://docs.langtrain.dev\n')); break;
+                            case 'docs': console.log(colors.cyan('\n  📖 https://www.langtrain.dev/docs\n')); break;
                             case 'status': await handleSubscriptionStatus(); break;
                             case 'tokens': await handleTokens(); break;
                             case 'telemetry': await handleTelemetry(); break;

@@ -1,4 +1,4 @@
-import { text, select, confirm, isCancel, cancel, spinner, intro, red, green, yellow, bgMagenta, black, gradient } from '../ui';
+import { text, select, confirm, isCancel, cancel, spinner, intro, red, green, yellow, bgMagenta, black } from '../ui';
 import { getConfig } from '../config';
 import { Langvision, ModelClient, SubscriptionClient, FileClient, TrainingClient } from '../../index';
 
@@ -151,7 +151,7 @@ export async function handleVisionGenerate(vision: Langvision) {
         const response = await vision.generate(model as string, { prompt: prompt as string });
         s.stop('Generation complete');
         intro('Response:');
-        console.log(gradient.pastel(response));
+        console.log(response);
     } catch (e: any) {
         s.stop(red('Generation failed.'));
         throw e;
